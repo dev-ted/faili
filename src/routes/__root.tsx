@@ -1,58 +1,61 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
-import { TanStackDevtools } from "@tanstack/react-devtools"
-
+import { CrashPage, NotFoundPage } from "@/components/states"
 import appCss from "../styles.css?url"
+
+// Runs before paint so a saved theme never flashes the wrong one.
+// Also flags that JS runs, so scroll reveals only hide things when they can show them again.
+const themeScript = `document.documentElement.dataset.js="";try{var t=localStorage.getItem("faili:theme");if(t==="light"||t==="dark")document.documentElement.dataset.colorScheme=t}catch(e){}`
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      {
-        charSet: "utf-8",
-      },
+      { charSet: "utf-8" },
       {
         name: "viewport",
-        content: "width=device-width, initial-scale=1",
+        // viewport-fit=cover lets the installed app draw under the notch; safe-area padding keeps content clear.
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
+      { title: "faili: convert images and compress videos, privately" },
+      {
+        name: "description",
+        content:
+          "Convert and optimize images, and compress videos to any size, in your browser. Your files never leave your device.",
       },
       {
-        title: "TanStack Start Starter",
+        name: "theme-color",
+        content: "#ffffff",
+        media: "(prefers-color-scheme: light)",
       },
+      {
+        name: "theme-color",
+        content: "#0a0a0a",
+        media: "(prefers-color-scheme: dark)",
+      },
+      { name: "apple-mobile-web-app-title", content: "faili" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.json" },
     ],
+    scripts: [{ children: themeScript }],
   }),
-  notFoundComponent: () => (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>404</h1>
-      <p>The requested page could not be found.</p>
-    </main>
-  ),
+  notFoundComponent: NotFoundPage,
+  errorComponent: CrashPage,
   shellComponent: RootDocument,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
         {children}
-        <TanStackDevtools
-          config={{
-            position: "bottom-right",
-          }}
-          plugins={[
-            {
-              name: "Tanstack Router",
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-          ]}
-        />
         <Scripts />
       </body>
     </html>
