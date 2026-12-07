@@ -2,11 +2,22 @@ import { readFileSync } from "node:fs"
 import { defineConfig, type Plugin } from "vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
+import { nitro } from "nitro/vite"
 import tailwindcss from "@tailwindcss/vite"
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [tailwindcss(), tanstackStart(), viteReact(), pwa()],
+  // nitro() packages the server for the host it builds on (Vercel's format on Vercel).
+  plugins: [
+    tailwindcss(),
+    tanstackStart(),
+    nitro({
+      // Installed copies must always ask for a new service worker, or updates never land.
+      routeRules: { "/sw.js": { headers: { "cache-control": "no-cache" } } },
+    }),
+    viteReact(),
+    pwa(),
+  ],
   // The codecs load their .wasm relative to themselves; pre-bundling breaks that.
   optimizeDeps: {
     exclude: [

@@ -59,7 +59,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 | Command                         | What it does                                        |
 | ------------------------------- | --------------------------------------------------- |
 | `npm run dev`                   | Start the dev server on port 3000                   |
-| `npm run build`                 | Production build into `dist/`                       |
+| `npm run build`                 | Production build into `.output/`                    |
 | `npm run preview`               | Serve the production build locally                  |
 | `npm run typecheck`             | Type-check with TypeScript                          |
 | `npm run lint`                  | Lint with ESLint                                    |
@@ -89,10 +89,15 @@ The service worker only registers in production builds, so use `npm run build &&
 
 ## Deploying
 
-`npm run build` produces a server bundle in `dist/server` and static assets in `dist/client`.
+The build uses [Nitro](https://nitro.build), which packages the server for whichever host it builds on.
 
-- Serve `/sw.js` with `Cache-Control: no-cache`, so installed copies pick up new versions.
-- Files under `/assets/` have content hashes in their names and can be cached for a long time.
+- **Vercel**: import the repo and deploy; no settings needed. Nitro detects Vercel and writes its Build Output format, including the cache headers below.
+- **Anywhere else**: `npm run build` produces `.output/`; start it with `node .output/server/index.mjs`. See Nitro's docs for other hosts.
+
+Cache headers (set in `vite.config.ts`):
+
+- `/sw.js` is served with `Cache-Control: no-cache`, so installed copies pick up new versions.
+- Files under `/assets/` have content hashes in their names and are cached for a year.
 
 ## Browser support
 
