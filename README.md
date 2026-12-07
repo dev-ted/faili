@@ -1,42 +1,104 @@
 # faili
 
-Convert and optimize images, and compress videos, in the browser. Nothing is uploaded: image encoders run as WebAssembly and video uses the browser's WebCodecs, all in Web Workers on the visitor's own machine. Built with TanStack Start, ui-sdk and the Interflect brand.
+**Make images and videos lighter, without them leaving your device.**
 
-```bash
-npm install
-npm run dev              # http://localhost:3000
-node src/lib/formats.check.ts   # format rules self-check
-node src/lib/stats.check.ts     # dashboard numbers self-check
-```
+faili converts and optimizes images and compresses videos entirely in your browser. There is no server and no upload: image encoders run as WebAssembly and video uses the browser's built-in WebCodecs, all inside Web Workers on your own machine.
 
-## How it's put together
+**Live preview: [faili.frontendted.co.za](https://faili.frontendted.co.za)**
 
-| Piece                                                                                     | File                                                                                    |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Format rules (what converts to what, names, sizes)                                        | `src/lib/formats.ts`                                                                    |
-| Encoder worker: decode, resize, encode, thumbnail                                         | `src/workers/encode.worker.ts`                                                          |
-| Job store, worker pool, downloads, ZIP                                                    | `src/lib/engine.ts`                                                                     |
-| History in IndexedDB (results + thumbnails, local only)                                   | `src/lib/history.ts`                                                                    |
-| Overview dashboard: stats + ECharts (tree-shaken, SVG, own chunk)                         | `src/routes/app.overview.tsx`, `src/lib/stats.ts`, `src/components/chart.tsx`           |
-| Convert / Optimize workspace                                                              | `src/components/workspace.tsx`                                                          |
-| Video: worker (Mediabunny + WebCodecs), queue, page                                       | `src/workers/video.worker.ts`, `src/lib/video.ts`, `src/components/video-workspace.tsx` |
-| Offline: service worker, filled with the build's file list by `pwa()` in `vite.config.ts` | `sw.js`                                                                                 |
-| Landing page with a live in-browser demo                                                  | `src/routes/index.tsx`, `src/components/scale.tsx`, `src/components/lighter.tsx`        |
-
-Codecs: libavif (`@jsquash/avif`), libwebp, MozJPEG, OxiPNG, SVGO. Decoding uses the browser's own `createImageBitmap`, which also fixes EXIF rotation. Re-encoding drops metadata such as GPS location. Video goes through [Mediabunny](https://mediabunny.dev) on WebCodecs: hardware encoders where the device has them, H.264 for MP4 and VP9 for WebM.
-
-Deploying: serve `/sw.js` with `Cache-Control: no-cache` so updates reach installed copies.
+![faili landing page](docs/landing.png)
 
 ## Features
 
-- [x] **Convert**: JPG, PNG, WebP, AVIF, GIF, BMP, SVG → AVIF, WebP, JPG, PNG, with quality and longest-edge resize
-- [x] **Optimize**: same format, smaller file; hands back the original when it can't get smaller
-- [x] **Compare**: before/after slider for any result
-- [x] **Overview**: saved bytes, files, reduction, per-day, per-format and per-file charts, all from local history
-- [x] **History**: kept in the browser's IndexedDB, can be turned off or cleared
-- [x] Batch download as ZIP, drop anywhere, paste from clipboard, light/dark theme
-- [x] **Compress video**: MP4, MOV, WebM, MKV; keep the format (and codec) or switch to MP4/WebM; aim for a quality level or a file size (picks bitrate and resolution, re-encodes until it fits); resolution cap; sound on/off; one at a time with progress, time left and cancel
-- [x] **Installable app (PWA)**: works offline once loaded; floating tab bar on phones; the back button closes open previews and dialogs
+| Tool               | What it does                                                                                                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Convert**        | JPG, PNG, WebP, AVIF, GIF, BMP and SVG into AVIF, WebP, JPG or PNG. Pick a quality, cap the longest edge, compare before and after with a slider, and download one file or the whole batch as a ZIP.       |
+| **Optimize**       | Same format, fewer bytes: MozJPEG for JPG, OxiPNG for PNG, SVGO for SVG, plus WebP and AVIF. If a file can't get any smaller, you get the original back.                                                   |
+| **Compress video** | MP4, MOV, WebM and MKV. Keep the format (and codec) or switch to MP4 or WebM. Aim for a quality level, or for a file size like 10 MB: faili picks the bitrate and resolution and re-encodes until it fits. |
+| **History**        | Every result is kept in the browser's IndexedDB so you can preview and download it again. Select several to download as a ZIP or delete together. Can be switched off.                                     |
+| **Overview**       | Bytes saved, files processed and reduction over time, by format and by file, all worked out from local history.                                                                                            |
+
+Also:
+
+- Up to 20 files at a time: drop anywhere on the page, paste from the clipboard, or pick files
+- Metadata such as GPS location and camera details is stripped; photos and portrait videos stay upright
+- Installable as an app (PWA) that works offline once loaded
+- On phones: a floating tab bar, and the back button closes open previews and dialogs
+- Light and dark themes
+
+## Privacy
+
+Files never leave the device. Everything happens in the browser tab:
+
+- **Images** are decoded with the browser's `createImageBitmap` (which also applies EXIF rotation) and re-encoded by WebAssembly codecs in a pool of workers.
+- **Videos** are decoded and encoded with WebCodecs through [Mediabunny](https://mediabunny.dev), using the device's hardware encoders where it has them.
+- **History** lives in IndexedDB in your own browser. Clearing your browser data removes it.
+
+You can check this yourself: open your browser's network panel while a file is processing and you'll see no requests.
+
+## Tech stack
+
+- [TanStack Start](https://tanstack.com/start) and TanStack Router, React 19, TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com) and [ui-sdk](https://www.npmjs.com/package/@ui-sdk/react) components
+- Image codecs from [jSquash](https://github.com/jamsinclair/jSquash) (libavif, libwebp, MozJPEG, OxiPNG) and [SVGO](https://github.com/svg/svgo)
+- [Mediabunny](https://mediabunny.dev) on WebCodecs for video
+- [ECharts](https://echarts.apache.org) for the overview charts, [fflate](https://github.com/101arrowz/fflate) for ZIP files
+- A small hand-written service worker for offline support
+
+## Getting started
+
+Requires Node.js 22.18 or newer (the self-check scripts run `.ts` files directly).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+| Command                         | What it does                                        |
+| ------------------------------- | --------------------------------------------------- |
+| `npm run dev`                   | Start the dev server on port 3000                   |
+| `npm run build`                 | Production build into `dist/`                       |
+| `npm run preview`               | Serve the production build locally                  |
+| `npm run typecheck`             | Type-check with TypeScript                          |
+| `npm run lint`                  | Lint with ESLint                                    |
+| `npm run check`                 | Check formatting with Prettier                      |
+| `node src/lib/formats.check.ts` | Self-check for format rules and video size planning |
+| `node src/lib/stats.check.ts`   | Self-check for the overview numbers                 |
+
+The service worker only registers in production builds, so use `npm run build && npm run preview` to try offline mode.
+
+## Project structure
+
+| Piece                                                         | Where                                                                                   |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Landing page with a live in-browser demo                      | `src/routes/index.tsx`, `src/components/scale.tsx`, `src/components/lighter.tsx`        |
+| App shell: header, phone tab bar, service worker registration | `src/routes/app.tsx`                                                                    |
+| Format rules: what converts to what, file names, size plans   | `src/lib/formats.ts`                                                                    |
+| Image worker: decode, resize, encode, thumbnail               | `src/workers/encode.worker.ts`                                                          |
+| Image jobs, worker pool, downloads, ZIP                       | `src/lib/engine.ts`                                                                     |
+| Convert and Optimize pages                                    | `src/components/workspace.tsx`, `src/components/compare-dialog.tsx`                     |
+| Video worker, queue and page                                  | `src/workers/video.worker.ts`, `src/lib/video.ts`, `src/components/video-workspace.tsx` |
+| History storage and page                                      | `src/lib/history.ts`, `src/routes/app.history.tsx`                                      |
+| Overview dashboard                                            | `src/routes/app.overview.tsx`, `src/lib/stats.ts`, `src/components/chart.tsx`           |
+| Back button closes dialogs                                    | `src/lib/use-back-close.ts`                                                             |
+| Offline support: service worker template and build plugin     | `sw.js`, `pwa()` in `vite.config.ts`                                                    |
+| Theme tokens and animations                                   | `src/styles.css`                                                                        |
+
+## Deploying
+
+`npm run build` produces a server bundle in `dist/server` and static assets in `dist/client`.
+
+- Serve `/sw.js` with `Cache-Control: no-cache`, so installed copies pick up new versions.
+- Files under `/assets/` have content hashes in their names and can be cached for a long time.
+
+## Browser support
+
+The image tools work in all current browsers. Video compression needs WebCodecs, which current Chrome, Edge, Safari and Firefox have; the page says so when a browser can't encode video. Which videos a browser can read depends on its codecs (HEVC, for example). Tested mainly in Chromium.
+
+## Roadmap
+
 - [ ] Video: trim, frame-rate cap, streaming output for multi-GB files
-- [ ] Lossy PNG (palette quantization, like TinyPNG), JPEG XL, HEIC input
-- [ ] Multithreaded AVIF: serve with COOP/COEP headers
+- [ ] Lossy PNG (palette quantization), JPEG XL, HEIC input
+- [ ] Multithreaded AVIF (needs COOP/COEP headers)
