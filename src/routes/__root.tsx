@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 import { CrashPage, NotFoundPage } from "@/components/states"
+import { HOME, SHARED_META } from "@/lib/seo"
 import appCss from "../styles.css?url"
 
 // Runs before paint so a saved theme never flashes the wrong one.
@@ -15,22 +16,10 @@ export const Route = createRootRoute({
         // viewport-fit=cover lets the installed app draw under the notch; safe-area padding keeps content clear.
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { title: "faili: convert images and compress videos, privately" },
-      {
-        name: "description",
-        content:
-          "Convert and optimize images, and compress videos to any size, in your browser. Your files never leave your device.",
-      },
-      {
-        name: "theme-color",
-        content: "#ffffff",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        name: "theme-color",
-        content: "#0a0a0a",
-        media: "(prefers-color-scheme: dark)",
-      },
+      // Fallbacks; each page sets its own with seo().
+      { title: HOME.title },
+      { name: "description", content: HOME.description },
+      ...SHARED_META,
       { name: "apple-mobile-web-app-title", content: "faili" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -53,6 +42,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Written here, not in head(): the router keeps one meta per name. */}
+        <meta
+          name="theme-color"
+          content="#ffffff"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#0a0a0a"
+          media="(prefers-color-scheme: dark)"
+        />
       </head>
       <body>
         {children}

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { HISTORY, seo } from "@/lib/seo"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import {
   AlertDialog,
@@ -43,7 +44,7 @@ import { useBackClose } from "@/lib/use-back-close"
 import { StateCard } from "@/components/states"
 
 export const Route = createFileRoute("/app/history")({
-  head: () => ({ meta: [{ title: "History · faili" }] }),
+  head: () => seo(HISTORY),
   component: HistoryPage,
 })
 

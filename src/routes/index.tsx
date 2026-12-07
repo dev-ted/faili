@@ -22,9 +22,54 @@ import { SiteFooter } from "@/components/site-footer"
 import { buttonVariants } from "@/components/ui/button"
 import { formatBytes } from "@/lib/formats"
 import { stagger, useReveal } from "@/lib/use-reveal"
+import { HOME, SITE, seo } from "@/lib/seo"
 import { cn } from "cn"
 
-export const Route = createFileRoute("/")({ component: Landing })
+export const Route = createFileRoute("/")({
+  head: () => ({
+    ...seo(HOME),
+    scripts: [APP_SCHEMA, faqSchema()].map((data) => ({
+      type: "application/ld+json",
+      children: JSON.stringify(data),
+    })),
+  }),
+  component: Landing,
+})
+
+// Structured data: lets search engines show faili as a free web app, and the
+// questions below as expandable answers.
+const APP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "faili",
+  url: SITE,
+  description: HOME.description,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Any (runs in a web browser)",
+  browserRequirements: "Requires a modern browser with WebAssembly",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  image: `${SITE}/og.png`,
+  featureList: [
+    "Convert JPG, PNG, GIF, BMP, SVG, WebP and AVIF to AVIF, WebP, JPG or PNG",
+    "Optimize images with MozJPEG, OxiPNG and SVGO",
+    "Compress MP4, MOV, WebM and MKV videos to a target file size",
+    "Batch processing of up to 20 files",
+    "Works offline; files are never uploaded",
+  ],
+}
+
+function faqSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  }
+}
 
 const TOOLS = [
   {

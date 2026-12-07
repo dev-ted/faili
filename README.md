@@ -71,20 +71,21 @@ The service worker only registers in production builds, so use `npm run build &&
 
 ## Project structure
 
-| Piece                                                         | Where                                                                                   |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Landing page with a live in-browser demo                      | `src/routes/index.tsx`, `src/components/scale.tsx`, `src/components/lighter.tsx`        |
-| App shell: header, phone tab bar, service worker registration | `src/routes/app.tsx`                                                                    |
-| Format rules: what converts to what, file names, size plans   | `src/lib/formats.ts`                                                                    |
-| Image worker: decode, resize, encode, thumbnail               | `src/workers/encode.worker.ts`                                                          |
-| Image jobs, worker pool, downloads, ZIP                       | `src/lib/engine.ts`                                                                     |
-| Convert and Optimize pages                                    | `src/components/workspace.tsx`, `src/components/compare-dialog.tsx`                     |
-| Video worker, queue and page                                  | `src/workers/video.worker.ts`, `src/lib/video.ts`, `src/components/video-workspace.tsx` |
-| History storage and page                                      | `src/lib/history.ts`, `src/routes/app.history.tsx`                                      |
-| Overview dashboard                                            | `src/routes/app.overview.tsx`, `src/lib/stats.ts`, `src/components/chart.tsx`           |
-| Back button closes dialogs                                    | `src/lib/use-back-close.ts`                                                             |
-| Offline support: service worker template and build plugin     | `sw.js`, `pwa()` in `vite.config.ts`                                                    |
-| Theme tokens and animations                                   | `src/styles.css`                                                                        |
+| Piece                                                                     | Where                                                                                   |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Landing page with a live in-browser demo                                  | `src/routes/index.tsx`, `src/components/scale.tsx`, `src/components/lighter.tsx`        |
+| App shell: header, phone tab bar, service worker registration             | `src/routes/app.tsx`                                                                    |
+| Format rules: what converts to what, file names, size plans               | `src/lib/formats.ts`                                                                    |
+| Image worker: decode, resize, encode, thumbnail                           | `src/workers/encode.worker.ts`                                                          |
+| Image jobs, worker pool, downloads, ZIP                                   | `src/lib/engine.ts`                                                                     |
+| Convert and Optimize pages                                                | `src/components/workspace.tsx`, `src/components/compare-dialog.tsx`                     |
+| Video worker, queue and page                                              | `src/workers/video.worker.ts`, `src/lib/video.ts`, `src/components/video-workspace.tsx` |
+| History storage and page                                                  | `src/lib/history.ts`, `src/routes/app.history.tsx`                                      |
+| Overview dashboard                                                        | `src/routes/app.overview.tsx`, `src/lib/stats.ts`, `src/components/chart.tsx`           |
+| Back button closes dialogs                                                | `src/lib/use-back-close.ts`                                                             |
+| Offline support: service worker template and build plugin                 | `sw.js`, `pwa()` in `vite.config.ts`                                                    |
+| SEO: page titles, descriptions, keywords, share cards; sitemap and robots | `src/lib/seo.ts`, `public/sitemap.xml`, `public/robots.txt`                             |
+| Theme tokens and animations                                               | `src/styles.css`                                                                        |
 
 ## Deploying
 

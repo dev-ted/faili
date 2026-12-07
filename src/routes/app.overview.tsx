@@ -1,4 +1,5 @@
 import * as React from "react"
+import { OVERVIEW, seo } from "@/lib/seo"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { CountUp } from "@/components/count-up"
 import {
@@ -29,7 +30,7 @@ import { summarize } from "@/lib/stats"
 import { useHistory } from "@/lib/use-history"
 
 export const Route = createFileRoute("/app/overview")({
-  head: () => ({ meta: [{ title: "Overview · faili" }] }),
+  head: () => seo(OVERVIEW),
   component: OverviewPage,
 })
 
